@@ -60,7 +60,7 @@ For larger scale: `train.360` (360h) or `train.500` (500h, full corpus).
 
 ```bash
 cd training/nvflare/job_speech
-pip install datasets librosa soundfile
+pip install datasets soundfile
 python build_shards_hf.py   # downloads LibriSpeech-100 (~6 GB), builds 4 shards
 ```
 
@@ -103,7 +103,7 @@ Source: https://huggingface.co/blog/fine-tune-whisper, https://github.com/Vaibha
 | Epochs | **3** (LoRA) — or max_steps=5000 in full-FT blog | PEFT example |
 | Audio length | 30s chunks @ 16 kHz | Whisper standard |
 | Mixed precision | fp16 + gradient_checkpointing | PEFT example |
-| LoRA | **r=32, alpha=64, dropout=0.05**, target_modules=["q_proj", "v_proj"], task_type=SEQ_2_SEQ_LM | PEFT example |
+| LoRA | **r=32, alpha=64, dropout=0.05**, target_modules=["q_proj", "v_proj"] (no `task_type`: the seq2seq wrapper breaks Whisper's forward) | PEFT example |
 | Loss | cross-entropy on text tokens (Whisper Seq2Seq) | architecture |
 | Preprocessing | WhisperFeatureExtractor (80-bin log-Mel) + WhisperTokenizer; resample → 16 kHz | architecture |
 | generation_max_length | 225, predict_with_generate=True | PEFT example |

@@ -1,6 +1,6 @@
 # Federated Learning jobs (NVFlare)
 
-Nine FL job templates spanning vision, language, speech, embeddings, medical imaging, and image generation. Every model has **real published training metrics** on its HuggingFace card — your FL run extends those. No toy datasets (CIFAR / MedNIST / 500-clip ASR are out).
+FL job templates spanning vision, language, speech, voice cloning, image style and character LoRA, CAD code generation, embeddings, medical imaging, and image generation. Every model has **real published training metrics** on its HuggingFace card — your FL run extends those. No toy datasets (CIFAR / MedNIST / 500-clip ASR are out).
 
 ## How to submit these jobs
 
@@ -33,6 +33,9 @@ The `job_*` folders below carry the per-task model adapters, NVFlare configs
 | **job_llm** | [`microsoft/Phi-3.5-mini-instruct`](https://huggingface.co/microsoft/Phi-3.5-mini-instruct) (3.8B) | **MMLU 69, GSM8K 86.2, HumanEval 62.8, BBH 69** | [`tatsu-lab/alpaca`](https://huggingface.co/datasets/tatsu-lab/alpaca) (52k) |
 | **job_diffusion** | [`stabilityai/stable-diffusion-xl-base-1.0`](https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0) (~3.5B UNet) | SDXL > SD 2.1 > SD 1.5 in user-preference evals (per card) | [`lambdalabs/pokemon-blip-captions`](https://huggingface.co/datasets/lambdalabs/pokemon-blip-captions) (833 imgs) |
 | **job_agent** | [`unsloth/llama-3.1-8b-Instruct-bnb-4bit`](https://huggingface.co/unsloth/llama-3.1-8b-Instruct-bnb-4bit) — quant of [Llama-3.1-8B-Instruct](https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct) (8B) | **MMLU 69.4, BFCL 76.1, API-Bank 82.6, GSM8K 84.5** | [`glaiveai/glaive-function-calling-v2`](https://huggingface.co/datasets/glaiveai/glaive-function-calling-v2) (113k) |
+| **job_voice** | [`unsloth/orpheus-3b-0.1-ft`](https://huggingface.co/unsloth/orpheus-3b-0.1-ft) — Orpheus-TTS 3B, LoRA | none quoted: judge by listening and speaker similarity | your recordings, or LJSpeech as a demo voice |
+| **job_text2cad** | [`Qwen/Qwen2.5-7B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct), QLoRA | none quoted: `eval_cad.py` reports the share of scripts that run and match the reference volume | [`ThomasTheMaker/TextToCadQuery-2`](https://huggingface.co/datasets/ThomasTheMaker/TextToCadQuery-2) (99k) |
+| **job_flux_lora** | [`black-forest-labs/FLUX.2-klein-4B`](https://huggingface.co/black-forest-labs/FLUX.2-klein-4B), LoRA | none quoted: compare images with and without the adapter | your images, or [`Norod78/Yarn-art-style`](https://huggingface.co/datasets/Norod78/Yarn-art-style) as a demo style |
 
 All metrics above are quoted **verbatim from the model card** — clickable HF links let you verify each before training.
 
@@ -72,6 +75,7 @@ GPU minimum requirements:
 | job_csgo, job_classify, job_medical, job_embed | 8 GB (T4 / RTX 3060) |
 | job_speech, job_llm | 12 GB (RTX 4070 / L4) |
 | job_yolo11 | 12 GB |
+| job_voice, job_text2cad, job_flux_lora | 16 GB (estimate; each lists settings for larger cards) |
 | job_diffusion (SDXL) | **24 GB** (RTX 4090 / A10G) |
 | job_agent (Llama-3.1-8B 4-bit) | **24 GB** |
 
@@ -89,7 +93,11 @@ GPU minimum requirements:
 | job_diffusion | ✅ | ✅ adapter API | — | — |
 | job_agent | ✅ | ✅ adapter API | — | ✅ ran (Mistral-7B previously, now upgraded to Llama-3.1-8B) |
 
-Two end-to-end validations (`job_csgo` on platform, `job_embed` on simulator) confirm the FL plumbing is correct. All 9 jobs share **byte-identical** `custom_client_executor.py` and `custom_persistor.py` — the plumbing works for all.
+Two end-to-end validations (`job_csgo` on platform, `job_embed` on simulator) confirm the FL plumbing is correct. All jobs share **byte-identical** `custom_client_executor.py` and `custom_persistor.py` — the plumbing works for all.
+
+Re-checked 2026-11-27 against NVFlare 2.9.1, transformers 5.24, peft 0.22 on CPU with small stand-in models: the shared executor and persistor (simulator, 2 clients × 2 rounds), `job_llm`, `job_embed`, `job_speech`, `job_voice`, `job_text2cad` and `job_flux_lora` (with a tiny FLUX.2 transformer) train end to end; the other adapters import. No GPU or platform run is behind that date.
+
+Every `requirements.txt` is pinned to a set that resolves against the worker's torch 2.7.1 on Python 3.11. `torch`, `torchvision` and `nvflare` stay unpinned so the versions shipped in the worker image are kept. Each `configs/` folder carries `meta.json` next to the two NVFlare configs, so a job folder can be uploaded as it is.
 
 ## Common architecture
 
@@ -103,7 +111,8 @@ job_xxx/
 │   └── custom_persistor.py       ← shared FL plumbing
 ├── configs/
 │   ├── config_fed_client.json
-│   └── config_fed_server.json
+│   ├── config_fed_server.json
+│   └── meta.json
 ├── requirements/
 │   └── requirements.txt
 ├── shards/                       ← built by build_shards_hf.py
@@ -121,6 +130,9 @@ Per-job READMEs link to each model's HuggingFace card so any number can be verif
 - [job_llm](./job_llm/README.md) — Phi-3.5-mini on Alpaca
 - [job_diffusion](./job_diffusion/README.md) — SDXL on Pokémon-BLIP
 - [job_agent](./job_agent/README.md) — Llama-3.1-8B-Instruct on Glaive
+- [job_voice](./job_voice/README.md) — Orpheus-TTS 3B LoRA on a speaker's recordings
+- [job_flux_lora](./job_flux_lora/README.md) — FLUX.2 klein LoRA for a style, character or product
+- [job_text2cad](./job_text2cad/README.md) — Qwen2.5-7B QLoRA, text to CadQuery; generic chat-LoRA job
 
 ## Notes
 

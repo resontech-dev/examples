@@ -6,16 +6,17 @@ ASR fine-tuning (not a 500-clip toy like MINDS-14).
 Each shard contains audio/*.wav + data.jsonl mapping audio paths to transcripts.
 
 Usage:
-    pip install datasets librosa soundfile
+    pip install datasets soundfile
     python build_shards_hf.py
 """
+import io
 import json
 import sys
 import zipfile
 from pathlib import Path
 
 import soundfile as sf
-from datasets import load_dataset
+from datasets import Audio, load_dataset
 
 # ── config ──────────────────────────────────────────────────────────────────
 HF_DATASET = "openslr/librispeech_asr"
@@ -35,6 +36,8 @@ def main():
 
     print(f"Loading: {HF_DATASET} ({DATASET_CONFIG}, {TRAIN_SPLIT})")
     ds = load_dataset(HF_DATASET, DATASET_CONFIG, split=TRAIN_SPLIT)
+    # Keep raw bytes and decode with soundfile: `datasets` 4+ would need torchcodec.
+    ds = ds.cast_column("audio", Audio(decode=False))
     if MAX_EXAMPLES:
         ds = ds.select(range(min(MAX_EXAMPLES, len(ds))))
     print(f"Total: {len(ds)} clips (~{len(ds) * 8 / 3600:.0f}h estimated)")
@@ -52,8 +55,7 @@ def main():
             for j, idx in enumerate(part):
                 ex = ds[idx]
                 audio = ex["audio"]
-                arr = audio["array"]
-                sr = audio["sampling_rate"]
+                arr, sr = sf.read(io.BytesIO(audio["bytes"]) if audio.get("bytes") else audio["path"])
                 rel = f"audio/{j:08d}.wav"
                 sf.write(audio_dir / f"{j:08d}.wav", arr, sr, subtype="PCM_16")
                 out_f.write(json.dumps({"audio": rel, "text": ex[TEXT_FIELD]}) + "\n")

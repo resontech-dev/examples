@@ -1,0 +1,10 @@
+{
+  "name": "job_flux_lora",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

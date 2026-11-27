@@ -101,7 +101,7 @@ def train(model, tokenizer, dataset: Dataset, out_dir: str, epochs: int, batch_s
         per_device_train_batch_size=batch_size,
         learning_rate=lr,
         gradient_accumulation_steps=grad_accum,
-        warmup_ratio=0.05,
+        warmup_steps=0.05,   # < 1 = fraction of total steps (transformers 5)
         max_grad_norm=1.0,
         lr_scheduler_type="cosine",
         save_strategy="no",

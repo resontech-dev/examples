@@ -48,6 +48,7 @@ class KleinImageGen:
         max_ref_area: int = 1024 * 1024,
         max_refs: int = 4,
         max_images: int = 4,
+        lora_alpha: int | None = None,
     ) -> None:
         from diffusers import Flux2KleinPipeline
 
@@ -62,6 +63,7 @@ class KleinImageGen:
         self.max_ref_area = int(max_ref_area)
         self.max_refs = int(max_refs)
         self.max_images = int(max_images)
+        self.lora_alpha = lora_alpha
         self._gpu = threading.Lock()
 
         self.pipe = Flux2KleinPipeline.from_pretrained(model_id, torch_dtype=torch.bfloat16)
@@ -77,6 +79,15 @@ class KleinImageGen:
             self.pipe.enable_model_cpu_offload()
         else:
             self.pipe.to("cuda")
+
+    def load_weights(self, local_path: str) -> None:
+        """Merge a LoRA trained by the `job_flux_lora` federated job into the transformer.
+
+        Point `model.path` in inference.yaml at the job's GLOBAL_MODEL.pt. The
+        adapter is fused into the base weights, so speed and memory are unchanged.
+        Set `lora_alpha` in init_args only if training used alpha != rank.
+        """
+        self.pipe.transformer = merge_lora(self.pipe.transformer, local_path, self.lora_alpha)
 
     def predict(self, data: bytes) -> dict[str, Any]:
         t0 = time.perf_counter()
@@ -145,6 +156,27 @@ class KleinImageGen:
 
     def health(self) -> dict[str, Any]:
         return {"status": "ok", "model_id": self.model_id, "offloaded": self.offloaded}
+
+
+def merge_lora(transformer, local_path: str, lora_alpha: int | None = None):
+    """Load LoRA weights saved by the federated job and fuse them into `transformer`."""
+    from peft import LoraConfig, set_peft_model_state_dict
+
+    state = torch.load(local_path, map_location="cpu", weights_only=False)
+    state = state.get("model", state)
+    state = {k: torch.as_tensor(v) for k, v in state.items()}
+    lora_a = {k: v for k, v in state.items() if "lora_A" in k}
+    if not lora_a:
+        raise ValueError(f"{local_path} holds no LoRA weights")
+    rank = next(iter(lora_a.values())).shape[0]
+    targets = sorted({k.split(".lora_A")[0] for k in lora_a})      # full module names
+    transformer.add_adapter(LoraConfig(r=rank, lora_alpha=lora_alpha or rank, target_modules=targets))
+    result = set_peft_model_state_dict(transformer, state)
+    if getattr(result, "unexpected_keys", None):
+        raise ValueError(f"adapter does not match this model: {result.unexpected_keys[:3]}")
+    transformer.fuse_lora()
+    transformer.unload_lora()
+    return transformer
 
 
 def _parse_request(data: bytes) -> dict[str, Any]:

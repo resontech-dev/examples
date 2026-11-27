@@ -1,11 +1,17 @@
+# torch and nvflare are left unpinned on purpose: the worker image ships a CUDA
+# build of torch and the NVFlare version that matches the FL server.
+# Everything else is pinned to a set resolved against torch 2.7.1 (Python 3.11).
+# xformers is tied to the torch build: 0.0.31.post1 is the one for torch 2.7.1.
 torch>=2.7.1
 nvflare
-huggingface_hub
-sentencepiece
-unsloth
-xformers
-bitsandbytes
-transformers
-peft
-accelerate
-datasets
+huggingface_hub==1.33.0
+sentencepiece==0.2.3
+unsloth==2026.11.12
+unsloth_zoo==2026.11.12
+xformers==0.0.31.post1
+bitsandbytes==0.50.2
+transformers==5.17.0
+trl==1.15.0
+peft==0.22.0
+accelerate==1.16.0
+datasets==4.8.5

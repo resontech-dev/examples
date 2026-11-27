@@ -10,6 +10,9 @@
 model:
   # No `path`: diffusers pulls the pipeline from HF Hub in __init__
   # (~16 GB: transformer ~8 GB + text encoder ~8 GB + VAE, bf16).
+  # Custom style or character: train a LoRA with training/nvflare/job_flux_lora,
+  # copy its GLOBAL_MODEL.pt next to this job and uncomment `path`.
+  # path: "model/GLOBAL_MODEL.pt"
   module: "klein_serve"
   class_name: "KleinImageGen"
   init_args:
@@ -41,5 +44,6 @@ requirements:
   - "torch"                        # bare: the base image's build
   - "diffusers>=0.37.0,<0.40"      # Flux2KleinPipeline landed in 0.37; 0.40+ needs transformers 5
   - "transformers>=4.57,<5"        # Qwen3 text encoder
+  - "peft>=0.17"                   # only used when a LoRA is loaded
   - "accelerate>=1.0"              # enable_model_cpu_offload
   - "Pillow>=10.0.0"

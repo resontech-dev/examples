@@ -55,12 +55,17 @@ class OrpheusTTS:
         default_voice: str = "tara",
         max_new_tokens: int = 2048,
         dtype: str = "auto",
+        extra_voices: list[str] | None = None,
+        lora_alpha: int | None = None,
     ) -> None:
         from snac import SNAC
         from transformers import AutoModelForCausalLM, AutoTokenizer
 
         self.model_id = model_id
         self.default_voice = default_voice
+        # Voices added by a fine-tuned adapter (see load_weights).
+        self.voices = tuple(VOICES) + tuple(extra_voices or ())
+        self.lora_alpha = lora_alpha
         self.max_new_tokens = int(max_new_tokens)
         self.device = _pick_device()
         torch_dtype = (
@@ -75,6 +80,31 @@ class OrpheusTTS:
         # SNAC decodes on CPU fine (tiny); keep it off the GPU budget.
         self.snac = SNAC.from_pretrained(snac_id).eval()
 
+    def load_weights(self, local_path: str) -> None:
+        """Apply a voice adapter trained by the `job_voice` federated job.
+
+        Point `model.path` in inference.yaml at the job's GLOBAL_MODEL.pt and list
+        the new voice names in `extra_voices`. The LoRA is merged into the base,
+        so serving speed is unchanged.
+        """
+        from peft import LoraConfig, get_peft_model, set_peft_model_state_dict
+
+        state = torch.load(local_path, map_location="cpu", weights_only=False)
+        state = state.get("model", state)
+        state = {k: torch.as_tensor(v) for k, v in state.items()}
+        lora_a = {k: v for k, v in state.items() if "lora_A" in k}
+        if not lora_a:
+            raise ValueError(f"{local_path} holds no LoRA weights")
+        rank = next(iter(lora_a.values())).shape[0]
+        targets = sorted({k.split(".lora_A")[0].rsplit(".", 1)[-1] for k in lora_a})
+        model = get_peft_model(self.model, LoraConfig(
+            r=rank, lora_alpha=self.lora_alpha or rank, target_modules=targets,
+        ))
+        result = set_peft_model_state_dict(model, state)
+        if getattr(result, "unexpected_keys", None):
+            raise ValueError(f"adapter does not match {self.model_id}: {result.unexpected_keys[:3]}")
+        self.model = model.merge_and_unload().eval()
+
     @torch.inference_mode()
     def predict(self, data: bytes) -> dict[str, Any]:
         t0 = time.perf_counter()
@@ -83,8 +113,8 @@ class OrpheusTTS:
         if not text:
             raise ValueError("missing 'text' field")
         voice = req.get("voice", self.default_voice)
-        if voice not in VOICES:
-            raise ValueError(f"unknown voice {voice!r}; pick one of {VOICES}")
+        if voice not in self.voices:
+            raise ValueError(f"unknown voice {voice!r}; pick one of {self.voices}")
 
         # 1) Prompt: <SOH> "<voice>: <text>" <EOT> <EOH>
         prompt_ids = self.tokenizer(f"{voice}: {text}", return_tensors="pt").input_ids[0]
@@ -157,7 +187,7 @@ class OrpheusTTS:
     def health(self) -> dict[str, Any]:
         return {
             "status": "ok", "model_id": self.model_id,
-            "voices": list(VOICES), "device": str(self.device),
+            "voices": list(self.voices), "device": str(self.device),
         }
 
 

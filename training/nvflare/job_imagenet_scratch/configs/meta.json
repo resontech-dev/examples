@@ -1,0 +1,10 @@
+{
+  "name": "job_imagenet_scratch",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

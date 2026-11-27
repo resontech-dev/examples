@@ -1,9 +1,12 @@
+# torch, torchvision and nvflare are left unpinned on purpose: the worker image
+# ships a CUDA build of torch and the NVFlare version that matches the FL server.
+# Everything else is pinned to a set resolved against torch 2.7.1 (Python 3.11).
 torch>=2.7.1
 torchvision
 nvflare
-yolov5
-huggingface_hub
-numpy
-pyyaml
-pillow
-opencv-python-headless
+yolov5==7.0.14
+huggingface_hub==0.24.7
+numpy==2.4.6
+pyyaml==6.0.4
+pillow==13.0.0
+opencv-python-headless==5.1.0.95

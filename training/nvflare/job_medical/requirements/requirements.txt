@@ -1,9 +1,12 @@
+# torch, torchvision and nvflare are left unpinned on purpose: the worker image
+# ships a CUDA build of torch and the NVFlare version that matches the FL server.
+# Everything else is pinned to a set resolved against torch 2.7.1 (Python 3.11).
 torch>=2.7.1
 torchvision
-monai
+monai==1.5.2
 nvflare
-numpy
-pyyaml
-pillow
-nibabel
-scikit-image
+numpy==2.4.6
+pyyaml==6.0.4
+pillow==13.0.0
+nibabel==5.5.0
+scikit-image==0.26.0

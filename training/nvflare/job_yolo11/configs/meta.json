@@ -1,0 +1,10 @@
+{
+  "name": "job_yolo11",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

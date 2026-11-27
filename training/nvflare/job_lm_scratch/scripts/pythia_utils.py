@@ -139,7 +139,7 @@ def train(
         adam_epsilon=1.0e-8,
         max_grad_norm=1.0,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.01,
+        warmup_steps=0.01,   # < 1 = fraction of total steps (transformers 5)
         save_strategy="no",
         logging_steps=10,
         report_to="none",

@@ -22,7 +22,6 @@ torch.load = lambda *a, **kw: _orig_load(*a, **{"weights_only": False, **kw})
 from datasets import Dataset
 from peft import (
     LoraConfig,
-    TaskType,
     get_peft_model,
     get_peft_model_state_dict,
     set_peft_model_state_dict,
@@ -41,8 +40,9 @@ def load_base_with_lora(model_id: str, language: str = "en", task: str = "transc
     model.config.forced_decoder_ids = processor.get_decoder_prompt_ids(language=language, task=task)
     model.config.suppress_tokens = []
 
+    # No task_type: PEFT's seq2seq wrapper injects `input_ids`, which Whisper's
+    # forward rejects. The plain PeftModel passes input_features through as-is.
     peft_config = LoraConfig(
-        task_type=TaskType.SEQ_2_SEQ_LM,
         r=lora_rank,
         lora_alpha=lora_rank * 2,
         lora_dropout=0.05,
@@ -111,7 +111,7 @@ def train(model, processor, dataset, data_root: str, out_dir: str, epochs: int, 
         per_device_train_batch_size=batch_size,
         learning_rate=lr,
         gradient_accumulation_steps=4,
-        warmup_ratio=0.05,
+        warmup_steps=0.05,   # < 1 = fraction of total steps (transformers 5)
         max_grad_norm=1.0,
         lr_scheduler_type="cosine",
         save_strategy="no",

@@ -97,7 +97,8 @@ def fl_train(
         Worker-local scratch dir — write per-round artefacts here if useful
         (the SDK does not require anything to land here).
     logger : optional
-        NVFlare logger when available, otherwise ``None``.
+        A callable that takes one message (``logger("text")``), or ``None``.
+        It is a plain function, not a ``logging.Logger``: there is no ``.info``.
 
     Returns
     -------
@@ -140,7 +141,7 @@ def fl_train(
             n_samples += x.size(0)
         avg = running / max(len(train_set), 1)
         msg = f"[fl_train] epoch {epoch + 1}/{epochs} avg_loss={avg:.4f}"
-        (logger.info if logger else print)(msg)
+        (logger or print)(msg)
 
     return {
         "weights": {k: v.detach().cpu() for k, v in model.state_dict().items()},
@@ -187,7 +188,7 @@ def fl_validate(
     acc = correct / max(total, 1)
     avg_loss = loss_sum / max(total, 1)
     msg = f"[fl_validate] acc={acc:.4f} loss={avg_loss:.4f} n={total}"
-    (logger.info if logger else print)(msg)
+    (logger or print)(msg)
 
     return {
         "metrics": {"accuracy": acc, "loss": avg_loss},
