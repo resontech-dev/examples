@@ -7,7 +7,7 @@
 behind an audio encoder. Language identification and transcription for 30
 languages plus 22 Chinese dialects, singing voice, songs with background
 music. Card numbers (vendor): Open ASR leaderboard WER 4.94 against 7.44
-for Whisper large-v3 (see the registry, docs/inference/models/speech.md).
+for Whisper large-v3.
 
 Languages: zh, en, yue, ar, de, fr, es, pt, id, it, ko, ru, th, vi, ja, tr,
 hi, ms, nl, sv, da, fi, pl, cs, fil, fa, el, hu, mk, ro. Ukrainian is NOT

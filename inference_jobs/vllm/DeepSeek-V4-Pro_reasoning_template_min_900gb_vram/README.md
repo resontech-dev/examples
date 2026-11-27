@@ -38,7 +38,7 @@ Shared vLLM contract & defaults: [../README.md](../README.md).
 
 Model id `deepseek-v4-pro`. Same request contract as V4-Flash: thinking off
 by default, `chat_template_kwargs: {"thinking": true, "reasoning_effort": "high"}`
-per request. The platform cuts a request after 600 s, counted from its start, streams included (set on the Ray head node; the central Caddy proxy has no timeout of its own).
+per request. The platform cuts a request after 600 s, counted from its start, streams included (set on the Ray head node; the central proxy has no timeout of its own).
 
 ## Deploy (once the node exists)
 

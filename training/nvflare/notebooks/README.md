@@ -1,7 +1,7 @@
 # SDK notebooks
 
 One notebook per job that submits the **same FL run** through the
-[ResonTech SDK](../../nvflare-infra-test/sdk) instead of the platform's
+[ResonTech SDK](https://pypi.org/project/resontech/) instead of the platform's
 prepared workspace files (`../job_<name>/{configs,scripts,requirements}/`).
 
 Each notebook mirrors the matching `job_<name>/` directory:

@@ -49,7 +49,7 @@ Model id `deepseek-v4-flash`. Thinking is off by default; per request send
 (`low`, `high` or `max`; `max` needs the 393k window shipped here). Agent
 sampling per the card: temperature 1.0, top_p 0.95. The key goes as both
 `Authorization: Bearer` and `X-API-Key`. The platform cuts a request
-after 600 s, counted from its start, streams included (set on the Ray head node; the central Caddy proxy has no timeout of its own); the longest Think Max answers can still hit it.
+after 600 s, counted from its start, streams included (set on the Ray head node; the central proxy has no timeout of its own); the longest Think Max answers can still hit it.
 
 ## Deploy (once the node exists)
 

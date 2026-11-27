@@ -132,5 +132,4 @@ Kept out on purpose:
 
 For those, see [`sdk-configuration`](https://reson.tech/docs/sdk-configuration)
 (advanced fields on `FederationConfig` including `extra_client_filters` /
-`extra_server_filters`) and the full sample at
-[`samlora_resontech_package/`](../../resontech-sdk/samlora_resontech_package).
+`extra_server_filters`).

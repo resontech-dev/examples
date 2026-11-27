@@ -80,7 +80,7 @@ Or paste `scripts/serve_module.py` + `inference.yaml` into
 
 - 32 MB per request, so about 17 minutes of 16 kHz WAV or hours of MP3;
   chunk longer files client-side. A request to a vLLM job is cut off after
-  600 s, counted from its start, streams included (set on the Ray head node; the central Caddy proxy has no timeout of its own).
+  600 s, counted from its start, streams included (set on the Ray head node; the central proxy has no timeout of its own).
 - One clip per request (`limit_mm_per_prompt={"audio": 1}`).
 - Streaming transcription and word timestamps exist in the `qwen-asr`
   toolkit (vLLM backend, forced aligner sibling), not on this route.

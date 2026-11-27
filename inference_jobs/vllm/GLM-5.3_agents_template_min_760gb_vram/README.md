@@ -41,7 +41,7 @@ Shared vLLM contract & defaults: [../README.md](../README.md).
 Model id `glm-5.3`. Thinking is always on, so budget output tokens for it.
 Per request through `chat_template_kwargs`: `{"reasoning_effort": "low"}` or
 `"high"` (default `max`), `{"clear_thinking": true}` for plain chat. The
-platform cuts a request after 600 s, counted from its start, streams included (set on the Ray head node; the central Caddy proxy has no timeout of its own);
+platform cuts a request after 600 s, counted from its start, streams included (set on the Ray head node; the central proxy has no timeout of its own);
 the longest `max`-effort runs can still hit it.
 
 ## Deploy (once the node exists)
