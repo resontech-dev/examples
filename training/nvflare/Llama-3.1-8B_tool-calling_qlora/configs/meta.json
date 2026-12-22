@@ -1,0 +1,10 @@
+{
+  "name": "Llama-3.1-8B_tool-calling_qlora",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

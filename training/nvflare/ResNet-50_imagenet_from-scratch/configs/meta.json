@@ -1,0 +1,10 @@
+{
+  "name": "ResNet-50_imagenet_from-scratch",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

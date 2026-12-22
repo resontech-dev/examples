@@ -90,6 +90,15 @@ Failed: `{"status": "failed", "error": "..."}`.
 | `init_args.cache_threshold` | 0.05–0.2 turns on diffusers' first-block cache: fewer transformer passes, softer detail |
 | `init_args.max_area` | lower it to cap latency (e.g. 832×480 = 399360) |
 
+## Your own style, character or motion (LoRA)
+
+Train an adapter with [Wan2.2-TI2V-5B_video-style_lora](../../../training/nvflare/Wan2.2-TI2V-5B_video-style_lora/README.md),
+put its `GLOBAL_MODEL.pt` into `model/`, uncomment `path` in `inference.yaml` and
+submit. It is merged into the transformer at start-up, so speed and memory stay the
+same, and it works for text-to-video and image-to-video. Set `init_args.lora_alpha`
+only if training used alpha other than the rank. Checked with a tiny random model, not
+with the real weights.
+
 ## Variants
 
 | Variant | Edits | Status |

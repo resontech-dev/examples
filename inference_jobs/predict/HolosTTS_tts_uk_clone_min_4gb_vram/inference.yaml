@@ -1,0 +1,37 @@
+# HolosTTS: Ukrainian text-to-speech with voice cloning from one clip (predictor mode).
+#
+# MIT, about 0.7 GB of weights. One pass instead of token-by-token generation:
+# the author reports 11 ms of compute per second of speech on an RTX 3090.
+
+model:
+  # No `path`: the weights come from HF Hub in __init__.
+  module: "holos_serve"
+  class_name: "HolosUkrainianTTS"
+  init_args:
+    model_id: "patriotyk/HolosTTS"
+    revision: "5d40fbaa99e55ebd3359a161bc86728ffdbd5c5f"
+    # The author writes that the speakers of the preset voices were not asked for
+    # permission. Keep this off for anything public and clone a voice you may use.
+    allow_preset_voices: false
+
+cluster:
+  num_workers: 1
+  mode: "data_parallel"
+  gpus_per_worker: 1
+  cpus_per_worker: 4
+  min_vram_gb_per_worker: 4      # estimate: 0.7 GB of weights, Stanza tagger, activations
+  min_disk_gb_per_worker: 15
+  max_ongoing_requests: 4
+  device: "auto"                 # also works on the CPU, slower
+
+requirements:
+  - "torch"                      # bare: use the build in the base image
+  - "torchaudio"                 # must match torch
+  - "holos-tts==0.4"
+  # Stress marks and phonemes. Zip archives, because the image may have no git.
+  - "ukrainian-word-stress @ https://github.com/patriotyk/ukrainian-word-stress/archive/d5b37ea0abe9711930d9c3b0b13edec5a0675512.zip"
+  - "ipa-uk @ https://github.com/patriotyk/ipa-uk/archive/3faf05ec50fd4880965b6c76f8e479a4f82117f5.zip"
+  - "num2words>=0.5.14"
+  - "soundfile>=0.13"
+  - "scipy"
+  - "numpy"

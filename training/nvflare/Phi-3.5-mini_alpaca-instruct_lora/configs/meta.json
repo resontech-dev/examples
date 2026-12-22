@@ -1,0 +1,10 @@
+{
+  "name": "Phi-3.5-mini_alpaca-instruct_lora",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

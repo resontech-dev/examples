@@ -1,0 +1,10 @@
+{
+  "name": "FLUX.3-klein_image-style_lora",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

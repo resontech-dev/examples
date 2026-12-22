@@ -105,6 +105,17 @@ llm_config = LLMConfig(
         # If boot dies with a `causal_conv1d_update` assertion:
         # max_cudagraph_capture_size=256,
     ),
+
+    # No phone-home. Without these vLLM builds a usage report at boot
+    # (model, GPU type, versions; no prompt text) for stats.vllm.ai: seen in
+    # the replica log on 2026-12-15. VERIFY after a boot that the variables
+    # reach the engine process (/proc/<pid>/environ of VLLM::EngineCore).
+    # Ray's own usage stats are a head-start setting, not set here.
+    runtime_env=dict(env_vars={
+        "VLLM_NO_USAGE_STATS": "1",
+        "DO_NOT_TRACK": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+    }),
 )
 
 

@@ -1,0 +1,10 @@
+{
+  "name": "SDXL_pokemon-style_lora",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "YOLO11m_coco-detect_finetune",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

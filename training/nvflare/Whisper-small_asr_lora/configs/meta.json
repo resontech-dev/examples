@@ -1,0 +1,10 @@
+{
+  "name": "Whisper-small_asr_lora",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

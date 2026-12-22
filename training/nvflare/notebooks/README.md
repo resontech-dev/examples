@@ -2,28 +2,28 @@
 
 One notebook per job that submits the **same FL run** through the
 [ResonTech SDK](https://pypi.org/project/resontech/) instead of the platform's
-prepared workspace files (`../job_<name>/{configs,scripts,requirements}/`).
+prepared workspace files (`../<job>/{configs,scripts,requirements}/`).
 
-Each notebook mirrors the matching `job_<name>/` directory:
+Each notebook mirrors the job folder of the same name:
 - Same model + pretrained weights
 - Same hyperparameters (lr / batch / local_epochs / num_rounds)
-- Same dataset shards (point `shards_dir` at `../job_<name>/shards`)
+- Same dataset shards (point `shards_dir` at `../<job>/shards`)
 - Same training loop (translated into the SDK's
   `fl_train(model, env, out_dir, logger)` contract)
 
 | Notebook | Job | Recipe source |
 |---|---|---|
-| `job_csgo.ipynb` | YOLOv5n CS:GO | `keremberke/yolov5n-csgo` |
-| `job_yolo11.ipynb` | YOLO11m COCO | `Ultralytics/YOLO11` |
-| `job_classify.ipynb` | ViT-base Food-101 | `nateraw/food` |
-| `job_medical.ipynb` | DenseNet121 HAM10000 | MONAI |
-| `job_embed.ipynb` | BGE-base NLI | `BAAI/bge-base-en-v1.5` |
-| `job_speech.ipynb` | Whisper-small LoRA LibriSpeech | `openai/whisper-small` + PEFT |
-| `job_llm.ipynb` | Phi-3.5-mini LoRA Alpaca | `microsoft/Phi-3.5-mini-instruct` |
-| `job_agent.ipynb` | Llama-3.1-8B Unsloth Glaive | `unsloth/llama-3.1-8b-Instruct-bnb-4bit` |
-| `job_diffusion.ipynb` | SDXL LoRA Pokémon | `stabilityai/stable-diffusion-xl-base-1.0` |
-| `job_imagenet_scratch.ipynb` | ResNet-50 ImageNet (timm A2, from scratch) | `arXiv 2110.00476` |
-| `job_lm_scratch.ipynb` | Pythia-1B Pile (from scratch) | EleutherAI Pythia |
+| `YOLOv5_csgo-detect_finetune.ipynb` | YOLOv5n CS:GO | `keremberke/yolov5n-csgo` |
+| `YOLO11m_coco-detect_finetune.ipynb` | YOLO11m COCO | `Ultralytics/YOLO11` |
+| `ViT-base_food-classify_finetune.ipynb` | ViT-base Food-101 | `nateraw/food` |
+| `DenseNet121_skin-lesions_finetune.ipynb` | DenseNet121 HAM10000 | MONAI |
+| `BGE-base_embeddings_finetune.ipynb` | BGE-base NLI | `BAAI/bge-base-en-v1.5` |
+| `Whisper-small_asr_lora.ipynb` | Whisper-small LoRA LibriSpeech | `openai/whisper-small` + PEFT |
+| `Phi-3.5-mini_alpaca-instruct_lora.ipynb` | Phi-3.5-mini LoRA Alpaca | `microsoft/Phi-3.5-mini-instruct` |
+| `Llama-3.1-8B_tool-calling_qlora.ipynb` | Llama-3.1-8B Unsloth Glaive | `unsloth/llama-3.1-8b-Instruct-bnb-4bit` |
+| `SDXL_pokemon-style_lora.ipynb` | SDXL LoRA Pokémon | `stabilityai/stable-diffusion-xl-base-1.0` |
+| `ResNet-50_imagenet_from-scratch.ipynb` | ResNet-50 ImageNet (timm A2, from scratch) | `arXiv 2110.00476` |
+| `Pythia-1B_pretrain_from-scratch.ipynb` | Pythia-1B Pile (from scratch) | EleutherAI Pythia |
 
 ## How to run
 
@@ -38,7 +38,7 @@ Each notebook mirrors the matching `job_<name>/` directory:
    ```
 3. Build shards for the matching job (only needed once per job):
    ```bash
-   python ../job_<name>/build_shards_hf.py
+   python ../<job>/build_shards_hf.py
    ```
 4. Open the notebook and run all cells.
 

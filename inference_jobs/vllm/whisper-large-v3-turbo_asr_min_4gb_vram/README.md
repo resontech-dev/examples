@@ -6,7 +6,7 @@ Rung 1 of the speech-to-text [small-over-big ladder](../README.md#small-over-big
 English and Italian: use it as is. Ukrainian: measure WER against
 `../whisper-large-v3_asr_min_6gb_vram` on an hour of your own calls first —
 turbo loses more on less common languages, and that is where fine-tuning
-(`job_speech`) pays off.
+(`Whisper-small_asr_lora`) pays off.
 
 **The large-v3 caveat applies unchanged**: the `/v1/audio/transcriptions`
 route through the Ray Serve LLM router is unproven on the pinned image.

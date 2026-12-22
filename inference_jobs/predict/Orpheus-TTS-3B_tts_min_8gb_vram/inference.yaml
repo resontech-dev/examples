@@ -10,7 +10,7 @@
 model:
   # No `path` — weights pulled from HF Hub inside __init__
   # (~6.6 GB LM + ~80 MB SNAC vocoder).
-  # Custom voice: train an adapter with training/nvflare/job_voice, copy its
+  # Custom voice: train an adapter with training/nvflare/Orpheus-3B_voice_lora, copy its
   # GLOBAL_MODEL.pt next to this job and uncomment `path` + `extra_voices`.
   # path: "model/GLOBAL_MODEL.pt"
   module: "orpheus_serve"

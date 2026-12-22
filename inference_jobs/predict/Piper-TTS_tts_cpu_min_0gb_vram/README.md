@@ -1,7 +1,6 @@
 # Piper TTS — Ukrainian / English / Italian on CPU (predictor mode)
 
-Text-to-speech at the lowest cost, and today the only
-Apache/MIT-clean way to synthesize **Ukrainian**: ONNX voices, ~2–5× realtime
+Text-to-speech at the lowest cost, **Ukrainian** included: ONNX voices, ~2–5× realtime
 per CPU core, espeak-ng embedded in the wheel. Quality is working-grade
 (IVR prompts, status read-outs), not studio. Rung 1 of the
 [small-over-big ladder](../../vllm/README.md#small-over-big-ladder).
@@ -54,6 +53,9 @@ Or paste `scripts/piper_serve.py` + `inference.yaml` into
 <https://beta.reson.tech/dashboard/inference/submit>.
 
 ## Next rungs
+
+Ukrainian with a cloned voice: `../HolosTTS_tts_uk_clone_min_4gb_vram` (fast) or
+`../ZONOS3-Mini_tts_clone_min_10gb_vram` (can be trained on your own recordings).
 
 `../Orpheus-TTS-3B_tts_min_8gb_vram` — expressive English on a 12 GB card
 (Llama-3.2 base, released Apache-2.0). Kokoro-82M (EN / IT,

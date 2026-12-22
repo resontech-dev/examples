@@ -53,11 +53,16 @@ def main() -> None:
         only_mine_workers=True,
     )
 
+    # A LoRA trained with Wan2.2-TI2V-5B_video-style_lora is uploaded next to the scripts.
+    weights = HERE / "model" / "GLOBAL_MODEL.pt"
+    extra = {"model_file": str(weights)} if weights.exists() else {}
+
     job = sdk.rt_submit_inference(
         name=os.getenv("JOB_NAME", "Wan2.2-TI2V-5B"),
         inference=inference,
         inference_yaml=str(HERE / "inference.yaml"),
         scripts_dir=str(HERE / "scripts"),
+        **extra,
     )
 
     print()

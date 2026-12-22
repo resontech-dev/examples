@@ -126,3 +126,16 @@ verify_jobs.py
 !**/build_shards*.py
 !**/README.md
 !README.md
+
+# Teacher-generated pilot sets (domain, replay, refusal requests): local only
+**/data_pilot/
+
+# Voice recordings, collected pictures and local training runs: never commit
+**/recordings/
+**/my_images/
+**/my_clips/
+**/local_run/
+**/compare_out/
+inference_jobs/**/out/
+*.wav
+!**/sample_data/*.wav

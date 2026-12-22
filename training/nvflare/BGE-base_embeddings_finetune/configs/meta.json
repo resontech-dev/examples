@@ -1,0 +1,10 @@
+{
+  "name": "BGE-base_embeddings_finetune",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+# Qwen3-TTS 0.6B Base: text-to-speech with voice cloning in 10 languages (predictor mode).
+#
+# Apache-2.0. Clones a voice from one clip in the request, or serves a voice
+# trained with training/nvflare/Qwen3-TTS-0.6B_voice_lora. No Ukrainian: for that, use
+# ZONOS3-Mini_tts_clone_min_10gb_vram.
+
+model:
+  # No `path`: about 2.5 GB come from HF Hub in __init__.
+  # Your own voice: copy GLOBAL_MODEL.pt from Qwen3-TTS-0.6B_voice_lora into model/ and
+  # uncomment the next line. The voice names travel inside the file.
+  # path: "model/GLOBAL_MODEL.pt"
+  module: "qwen3tts_serve"
+  class_name: "Qwen3TTS"
+  init_args:
+    # The adapter fits only the size it was trained on: 0.6B or 1.7B.
+    model_id: "Qwen/Qwen3-TTS-12Hz-0.6B-Base"
+    revision: "5d83992436eae1d760afd27aff78a71d676296fc"
+    default_language: "auto"
+
+cluster:
+  num_workers: 1
+  mode: "data_parallel"
+  gpus_per_worker: 1
+  cpus_per_worker: 4
+  min_vram_gb_per_worker: 6      # estimate: 2.5 GB of weights + cache; 1.7B: 10
+  min_disk_gb_per_worker: 20
+  max_ongoing_requests: 2        # one request at a time on the GPU, one waiting
+  device: "auto"
+
+requirements:
+  - "torch"                      # bare: use the build in the base image
+  - "torchaudio"                 # must match torch
+  - "qwen-tts==0.1.1"            # pins transformers 4.57.3 and accelerate 1.12.0 itself
+  - "peft>=0.17"                 # only used when a trained voice is loaded
+  - "soundfile>=0.13"
+  - "scipy"
+  - "numpy<2"

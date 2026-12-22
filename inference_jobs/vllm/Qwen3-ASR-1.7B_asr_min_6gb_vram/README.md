@@ -15,7 +15,7 @@ measured yet.
 zh, en, yue, ar, de, fr, es, pt, id, it, ko, ru, th, vi, ja, tr, hi, ms, nl,
 sv, da, fi, pl, cs, fil, fa, el, hu, mk, ro. So: English, Italian, Polish,
 German go here; Ukrainian stays on `../whisper-large-v3_asr_min_6gb_vram`
-(and on `job_speech` fine-tuning). Before choosing for any language,
+(and on `Whisper-small_asr_lora` fine-tuning). Before choosing for any language,
 measure WER on an hour of your own recordings; leaderboard audio is clean.
 
 **Routes.** The model card and the vLLM recipe serve it through

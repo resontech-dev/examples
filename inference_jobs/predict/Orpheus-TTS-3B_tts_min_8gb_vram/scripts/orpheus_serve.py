@@ -81,7 +81,7 @@ class OrpheusTTS:
         self.snac = SNAC.from_pretrained(snac_id).eval()
 
     def load_weights(self, local_path: str) -> None:
-        """Apply a voice adapter trained by the `job_voice` federated job.
+        """Apply a voice adapter trained by the `Orpheus-3B_voice_lora` federated job.
 
         Point `model.path` in inference.yaml at the job's GLOBAL_MODEL.pt and list
         the new voice names in `extra_voices`. The LoRA is merged into the base,

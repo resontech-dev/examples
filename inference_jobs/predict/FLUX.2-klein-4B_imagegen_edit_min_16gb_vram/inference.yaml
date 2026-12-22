@@ -10,7 +10,7 @@
 model:
   # No `path`: diffusers pulls the pipeline from HF Hub in __init__
   # (~16 GB: transformer ~8 GB + text encoder ~8 GB + VAE, bf16).
-  # Custom style or character: train a LoRA with training/nvflare/job_flux_lora,
+  # Custom style or character: train a LoRA with training/nvflare/FLUX.2-klein-4B_image-style_lora,
   # copy its GLOBAL_MODEL.pt next to this job and uncomment `path`.
   # path: "model/GLOBAL_MODEL.pt"
   module: "klein_serve"
@@ -27,6 +27,9 @@ model:
     max_ref_area: 1048576       # reference images are downscaled to ~1 MP
     max_refs: 4
     max_images: 4               # num_images per request (sequential seeds)
+    # Undistilled Base model, e.g. for a LoRA that looks weak on the 4-step one:
+    #   model_id: "black-forest-labs/FLUX.2-klein-base-4B", default_steps: 50,
+    #   max_steps: 50, guidance_scale: 4.0   (about 25 times the compute per image)
 
 cluster:
   num_workers: 1

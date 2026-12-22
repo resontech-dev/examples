@@ -1,0 +1,10 @@
+{
+  "name": "job_reasoning_sft_qwen3_8b",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

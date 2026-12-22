@@ -80,6 +80,7 @@ class WanVideoGen:
         default_wait_s: float = 20.0,
         max_queued: int = 4,
         keep_results_s: int = 3600,
+        lora_alpha: int | None = None,
     ) -> None:
         from diffusers import AutoencoderKLWan, WanImageToVideoPipeline, WanPipeline
 
@@ -96,6 +97,7 @@ class WanVideoGen:
         self.default_wait_s = float(default_wait_s)
         self.max_queued = int(max_queued)
         self.keep_results_s = int(keep_results_s)
+        self.lora_alpha = lora_alpha
 
         # The VAE stays fp32 (model card); everything else runs in bf16. The
         # repo stores the transformer in fp32, so loading peaks at ~20 GB RAM.
@@ -110,27 +112,31 @@ class WanVideoGen:
         total_gb = torch.cuda.get_device_properties(0).total_memory / 1024**3
         if offload == "auto":
             offload = "off" if total_gb >= 40 else "model"
-        if offload == "off":
-            self.t2v.to("cuda")
-        elif offload == "group":
-            self._enable_group_offload()
-        elif offload != "model":
+        if offload not in ("off", "model", "group"):
             raise ValueError(f"offload must be auto | off | model | group, got {offload!r}")
         self.offload = offload
+        self.cache_threshold = float(cache_threshold)
         self._hooked = None   # pipeline that currently owns the model-offload hooks
-
-        if float(cache_threshold) > 0:
-            # First-block cache: skips the rest of the transformer on steps
-            # where the first block's output barely moved. 0.05–0.2; higher is
-            # faster and blurrier.
-            from diffusers import FirstBlockCacheConfig
-
-            self.t2v.transformer.enable_cache(FirstBlockCacheConfig(threshold=float(cache_threshold)))
+        # Group offload keeps its own copy of the weights, so it is set up
+        # before the first clip: load_weights() has run by then.
+        self._placed = False
+        if offload != "group":
+            self._place()
 
         self._jobs: dict[str, dict[str, Any]] = {}
         self._lock = threading.Lock()
         self._queue: queue.Queue[dict[str, Any]] = queue.Queue()
         threading.Thread(target=self._worker, name="wan-worker", daemon=True).start()
+
+    def load_weights(self, local_path: str) -> None:
+        """Merge a LoRA trained by `training/nvflare/Wan2.2-TI2V-5B_video-style_lora` into the transformer.
+
+        Point `model.path` in inference.yaml at the job's GLOBAL_MODEL.pt. The
+        adapter is fused into the base weights, so speed and memory are unchanged,
+        and both text-to-video and image-to-video use it. Set `lora_alpha` in
+        init_args only if training used alpha != rank.
+        """
+        merge_lora(self.t2v.transformer, local_path, self.lora_alpha)
 
     # ── request handling ────────────────────────────────────────────────────
 
@@ -282,6 +288,21 @@ class WanVideoGen:
             "model_id": self.model_id,
         }
 
+    def _place(self) -> None:
+        """Move the weights to the GPU or install the offload hooks. Runs once."""
+        if self.offload == "off":
+            self.t2v.to("cuda")
+        elif self.offload == "group":
+            self._enable_group_offload()
+        if self.cache_threshold > 0:
+            # First-block cache: skips the rest of the transformer on steps
+            # where the first block's output barely moved. 0.05–0.2; higher is
+            # faster and blurrier.
+            from diffusers import FirstBlockCacheConfig
+
+            self.t2v.transformer.enable_cache(FirstBlockCacheConfig(threshold=self.cache_threshold))
+        self._placed = True
+
     def _use(self, pipe) -> None:
         """Give the model-offload hooks to the pipeline about to run.
 
@@ -289,6 +310,8 @@ class WanVideoGen:
         offload hooks in its own order. Re-installing on a switch (cheap: the
         weights are already in RAM) keeps one consistent set.
         """
+        if not self._placed:
+            self._place()
         if self.offload == "model" and self._hooked is not pipe:
             pipe.enable_model_cpu_offload()
             self._hooked = pipe
@@ -308,6 +331,26 @@ class WanVideoGen:
         apply_group_offloading(
             self.t2v.vae, onload_device=gpu, offload_device=cpu, offload_type="leaf_level"
         )
+
+
+def merge_lora(transformer, local_path: str, lora_alpha: int | None = None) -> None:
+    """Load LoRA weights saved by the federated job and fuse them into `transformer`."""
+    from peft import LoraConfig, set_peft_model_state_dict
+
+    state = torch.load(local_path, map_location="cpu", weights_only=False)
+    state = state.get("model", state)
+    state = {k: torch.as_tensor(v) for k, v in state.items()}
+    lora_a = {k: v for k, v in state.items() if "lora_A" in k}
+    if not lora_a:
+        raise ValueError(f"{local_path} holds no LoRA weights")
+    rank = next(iter(lora_a.values())).shape[0]
+    targets = sorted({k.split(".lora_A")[0] for k in lora_a})      # full module names
+    transformer.add_adapter(LoraConfig(r=rank, lora_alpha=lora_alpha or rank, target_modules=targets))
+    result = set_peft_model_state_dict(transformer, state)
+    if getattr(result, "unexpected_keys", None):
+        raise ValueError(f"adapter does not match this model: {result.unexpected_keys[:3]}")
+    transformer.fuse_lora()
+    transformer.unload_lora()
 
 
 def _parse_request(data: bytes) -> dict[str, Any]:

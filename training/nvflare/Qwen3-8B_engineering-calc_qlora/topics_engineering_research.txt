@@ -1,0 +1,68 @@
+# Engineering and research reasoning in English. One topic per line.
+# Mechanics and materials
+statics of beams, trusses and frames
+stress, strain and failure criteria in metals
+fatigue life and fracture mechanics
+vibration of single and multi degree of freedom systems
+composite laminates and adhesive joints
+tolerance stack-up and fits in mechanical assemblies
+gear, bearing and shaft sizing
+# Thermal and fluids
+steady and transient heat conduction
+convective heat transfer and heat exchanger sizing
+thermodynamic cycles and efficiency
+pipe flow, pumps and pressure drop
+compressible flow and nozzles
+boundary layers, lift and drag
+HVAC load calculation and psychrometrics
+# Electrical and electronics
+DC and AC circuit analysis
+three-phase power, transformers and motors
+power electronics: buck, boost and inverter design
+analog filters and op-amp circuits
+signal integrity and transmission lines on PCBs
+battery sizing, C-rates and thermal limits
+electromagnetic compatibility and grounding
+# Control, signals, RF
+PID tuning and stability margins
+state-space control and observers
+sampling, aliasing and digital filter design
+Kalman filtering and sensor fusion
+link budgets for radio and satellite communication
+antenna gain, beamwidth and array basics
+radar range equation and detection trade-offs
+# Software and systems
+algorithm complexity and data structure choice
+concurrency bugs: races, deadlocks and ordering
+database indexing, query plans and transactions
+distributed systems: consistency, quorum and failure modes
+queueing, capacity planning and latency percentiles
+caching strategies and invalidation
+network protocols: TCP behaviour, congestion and timeouts
+debugging a production incident from logs and metrics
+API design, versioning and backward compatibility
+numerical stability and floating point error
+performance profiling and memory layout
+security: authentication, key handling and threat modelling
+# Data, statistics, ML
+hypothesis testing, confidence intervals and power
+experimental design and confounding
+regression diagnostics and model selection
+Bayesian updating with small samples
+time series: trend, seasonality and forecasting error
+measurement uncertainty and error propagation
+classifier evaluation: precision, recall, calibration
+training dynamics of neural networks: learning rate, overfitting, regularisation
+GPU memory and throughput estimation for model serving
+# Research method and science
+dimensional analysis and order-of-magnitude estimation
+reading a paper: checking whether the evidence supports the claim
+designing a benchmark and avoiding leakage
+chemical equilibrium, kinetics and reaction yield
+orbital mechanics: delta-v, transfers and periods
+optics: lenses, diffraction limit and sensor resolution
+reliability engineering: MTBF, redundancy and fault trees
+risk assessment and failure mode analysis
+project estimation under uncertainty
+cost-benefit analysis of an engineering decision
+structural and geotechnical loads on foundations

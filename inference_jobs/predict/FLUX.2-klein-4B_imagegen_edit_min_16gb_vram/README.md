@@ -98,11 +98,17 @@ Response: `{"images_b64": [...], "image_b64": "<first>", "mode": "t2i" | "edit",
 | `init_args.max_area` | lower it to cap latency |
 | `init_args.max_refs` | each reference adds tokens and memory |
 
+## Your own style, character or product (LoRA)
+
+Train an adapter with [FLUX.2-klein-4B_image-style_lora](../../../training/nvflare/FLUX.2-klein-4B_image-style_lora/README.md),
+put its `GLOBAL_MODEL.pt` into `model/`, uncomment `path` in `inference.yaml` and
+submit. It is merged at start-up; speed and memory stay the same.
+
 ## Variants
 
 | Variant | Edits | Status |
 |---|---|---|
-| FLUX.2-klein-base-4B (undistilled, Apache-2.0) | `model_id: "black-forest-labs/FLUX.2-klein-base-4B"`, more steps, real CFG | for fine-tuning and LoRA; slower |
+| FLUX.2-klein-base-4B (undistilled, Apache-2.0) | `model_id: "black-forest-labs/FLUX.2-klein-base-4B"`, `default_steps: 50`, `max_steps: 50`, `guidance_scale: 4.0` | about 25 times the compute per image; for a LoRA that looks weak on the 4-step model |
 | FLUX.2-klein-9B | `model_id: "black-forest-labs/FLUX.2-klein-9B"` | better quality; gated, **non-commercial FLUX license** (check the card); about twice the weights, 24 GB+ |
 | Screenshot → "what to change" → edit | a vision chat job (e.g. `../../vllm/Gemma-3-12B-W4A16_chat_vision_min_14gb_vram`) writes the instruction, this job applies it | two jobs; on one 16 GB card they cannot run at the same time |
 

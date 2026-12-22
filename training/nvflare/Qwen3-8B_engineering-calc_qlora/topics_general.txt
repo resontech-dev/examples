@@ -1,0 +1,17 @@
+# General conversations for the replay file: what the model must keep doing well.
+everyday practical advice with a clear recommendation
+explaining a concept from school mathematics
+explaining a concept from history or geography
+summarising a short passage that is given in the task
+rewriting a paragraph that is given in the task for a different audience
+writing a short professional email from given facts
+comparing two everyday products or options from given facts
+planning a trip, an event or a week from given constraints
+writing a small Python function with a short explanation
+explaining an error message that is given in the task
+logic puzzles and word problems
+personal finance arithmetic
+health and fitness general knowledge, without diagnosis
+cooking quantities, substitutions and timing
+grammar and word choice questions in English
+turning notes that are given in the task into a structured list

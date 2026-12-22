@@ -49,6 +49,7 @@ class KleinImageGen:
         max_refs: int = 4,
         max_images: int = 4,
         lora_alpha: int | None = None,
+        guidance_scale: float = 1.0,
     ) -> None:
         from diffusers import Flux2KleinPipeline
 
@@ -64,6 +65,7 @@ class KleinImageGen:
         self.max_refs = int(max_refs)
         self.max_images = int(max_images)
         self.lora_alpha = lora_alpha
+        self.guidance_scale = float(guidance_scale)
         self._gpu = threading.Lock()
 
         self.pipe = Flux2KleinPipeline.from_pretrained(model_id, torch_dtype=torch.bfloat16)
@@ -81,7 +83,7 @@ class KleinImageGen:
             self.pipe.to("cuda")
 
     def load_weights(self, local_path: str) -> None:
-        """Merge a LoRA trained by the `job_flux_lora` federated job into the transformer.
+        """Merge a LoRA trained by the `FLUX.2-klein-4B_image-style_lora` federated job into the transformer.
 
         Point `model.path` in inference.yaml at the job's GLOBAL_MODEL.pt. The
         adapter is fused into the base weights, so speed and memory are unchanged.
@@ -128,7 +130,8 @@ class KleinImageGen:
                     width=width,
                     height=height,
                     num_inference_steps=steps,
-                    guidance_scale=1.0,      # step-distilled: the pipeline ignores CFG
+                    # Only the Base model uses it: the distilled one runs without CFG.
+                    guidance_scale=self.guidance_scale,
                     generator=torch.Generator("cpu").manual_seed(seed),
                 )
                 if refs:

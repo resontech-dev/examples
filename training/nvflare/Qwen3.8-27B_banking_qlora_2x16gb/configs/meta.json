@@ -1,0 +1,10 @@
+{
+  "name": "Qwen3.8-27B_banking_qlora_2x16gb",
+  "resource_spec": {},
+  "min_clients": 2,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

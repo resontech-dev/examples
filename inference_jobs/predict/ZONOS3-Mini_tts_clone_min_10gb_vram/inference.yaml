@@ -1,0 +1,42 @@
+# ZONOS3-Mini: text-to-speech with voice cloning in 43 languages (predictor mode).
+#
+# Apache-2.0. Speaks Ukrainian, clones a voice from one clip in the request, or
+# serves a voice trained with training/nvflare/ZONOS3-Mini_voice_lora.
+
+model:
+  # No `path`: about 1.8 GB of model and 5.3 GB of codec come from HF Hub in __init__.
+  # Your own voice: copy GLOBAL_MODEL.pt from ZONOS3-Mini_voice_lora into model/ and
+  # uncomment the next line. The voice names travel inside the file.
+  # path: "model/GLOBAL_MODEL.pt"
+  module: "zonos3_serve"
+  class_name: "Zonos3TTS"
+  init_args:
+    model_id: "Zyphra/ZONOS3-Mini"
+    revision: "8843977b1f3340c2bd8d7082692809ad5189e33c"
+    default_language: "uk"
+    # default_voice: "Savannah"  # unset: the trained voice, or a random one without an adapter
+    guidance_scale: 1.5          # holds the voice more firmly; 1 = off, half the compute
+
+cluster:
+  num_workers: 1
+  mode: "data_parallel"
+  gpus_per_worker: 1
+  cpus_per_worker: 4
+  min_vram_gb_per_worker: 10     # estimate: model 1.8 + codec 5.3 + cache and activations
+  min_disk_gb_per_worker: 25
+  max_ongoing_requests: 2        # one request at a time on the GPU, one waiting
+  device: "auto"
+
+requirements:
+  - "torch"                      # bare: use the build in the base image
+  - "torchaudio"                 # speaker-encoder features; must match torch
+  # ZONOS3-Mini landed in transformers on 2026-12-18, after the 5.27.1 release.
+  # Replace this line with "transformers>=5.28" once that version is on PyPI.
+  - "transformers @ https://github.com/huggingface/transformers/archive/c1ac6b0229f55cb4ef71a538adb11a4535d0cdd6.zip"
+  - "accelerate>=1.1"
+  - "peft>=0.22"                 # only used when a trained voice is loaded
+  - "zyphra-textnorm==0.4.3"
+  - "num2words>=0.5.14"          # numbers in words for languages textnorm does not cover
+  - "soundfile>=0.13"
+  - "scipy"
+  - "numpy"

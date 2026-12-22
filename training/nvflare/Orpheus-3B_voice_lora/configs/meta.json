@@ -1,0 +1,10 @@
+{
+  "name": "Orpheus-3B_voice_lora",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

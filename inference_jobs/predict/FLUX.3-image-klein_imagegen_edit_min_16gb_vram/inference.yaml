@@ -1,0 +1,43 @@
+# FLUX 3 Image [klein], distilled: text-to-image and image editing (predictor mode).
+#
+# LICENCE: FLUX Kommunity License, not Apache-2.0. Read the README before you
+# serve this to anyone else. The Apache-2.0 alternative is
+# FLUX.2-klein-4B_imagegen_edit_min_16gb_vram.
+# The repo is gated: HF_TOKEN in .env, submit.py passes it.
+
+model:
+  # No `path`: about 20 GB come from HF Hub in __init__.
+  # Custom style or character: train a LoRA with training/nvflare/FLUX.3-klein_image-style_lora,
+  # copy its GLOBAL_MODEL.pt into model/ and uncomment the next line.
+  # path: "model/GLOBAL_MODEL.pt"
+  module: "flux3_serve"
+  class_name: "Flux3KleinImageGen"
+  init_args:
+    model_id: "black-forest-labs/flux-3-image-klein"
+    revision: "3b767ff9b5261d71645e2ec49d87d298d955238d"
+    hf_token: null              # submit.py fills it from HF_TOKEN in .env; do not commit a real one
+    offload: "auto"             # below 28 GB of VRAM the models take turns on the GPU
+    default_steps: 16           # the distilled schedule
+    max_area: 2359296           # 1536 x 1536 output cap
+    max_refs: 2                 # reference images per request
+    max_images: 2
+
+cluster:
+  num_workers: 1
+  mode: "data_parallel"
+  gpus_per_worker: 1
+  cpus_per_worker: 8
+  min_vram_gb_per_worker: 15       # estimate: transformer 11 GB in bf16 + activations
+  min_host_ram_gb_per_worker: 32   # offloaded weights sit in RAM (about 20 GB)
+  min_disk_gb_per_worker: 40
+  max_ongoing_requests: 2
+  device: "gpu"
+
+requirements:
+  - "torch"                        # bare: the base image's build
+  - "diffusers==0.43.0"            # Flux3Transformer2DModel
+  - "transformers==5.24.1"         # diffusers 0.43 needs transformers 5
+  - "peft>=0.22"                   # only used when a LoRA is loaded
+  - "accelerate>=1.1"
+  - "Pillow>=10.0.0"
+  - "numpy"

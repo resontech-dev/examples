@@ -1,0 +1,10 @@
+{
+  "name": "Qwen3-8B_banking_qlora_1-vs-2-workers",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+# Stock Qwen3-8B FP8: the baseline for fine-tunes of Qwen3-8B on one 16 GB card.
+# Written 2026-12-19; not booted yet.
+#
+#   "assistant" -> Qwen/Qwen3-8B-FP8   /v1/chat/completions
+
+engine: vllm_openai
+
+model:
+  module: "serve_module"
+
+vllm:
+  tensor_parallel_size: 1
+  pipeline_parallel_size: 1
+
+cluster:
+  num_workers: 1
+  device: "gpu"
+  gpus_per_worker: 1
+  cpus_per_worker: 4
+  min_vram_gb_per_worker: 14  # 16 GB class: weights ~8.8 GiB + 16k context
+  min_compute_capability: 8.9 # FP8 (Ada, Hopper, Blackwell)
+  min_driver_version: "580"   # CUDA 13 in the Ray 2.60 image
+  min_disk_gb_per_worker: 30  # image + 9.5 GB of weights
+  request_timeout_s: 900      # long thinking answers
+  # Advisory fields: dashboard/accounting only.
+  mode: "data_parallel"
+  max_ongoing_requests: 8
+
+# No `requirements:`: the prebuilt ray-llm image owns the stack.

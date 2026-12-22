@@ -8,6 +8,9 @@
 
 model:
   # No `path`: diffusers pulls the 34.2 GB repo from HF Hub in __init__.
+  # Your own motion, effect or style: train a LoRA with training/nvflare/Wan2.2-TI2V-5B_video-style_lora,
+  # copy its GLOBAL_MODEL.pt into model/ and uncomment the next line.
+  # path: "model/GLOBAL_MODEL.pt"
   module: "wan_serve"
   class_name: "WanVideoGen"
   init_args:
@@ -47,6 +50,7 @@ requirements:
   - "diffusers>=0.36.0,<0.40"      # 0.36 fixed tiled VAE encode for Wan2.2 I2V; 0.40+ needs transformers 5
   - "transformers>=4.57,<5"
   - "accelerate>=1.0"              # enable_model_cpu_offload
+  - "peft>=0.17"                   # only used when a LoRA is loaded
   - "ftfy"                         # Wan's prompt cleaning
   - "sentencepiece"                # UMT5 tokenizer
   - "protobuf"

@@ -1,0 +1,10 @@
+{
+  "name": "DenseNet121_skin-lesions_finetune",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}

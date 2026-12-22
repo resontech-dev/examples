@@ -1,0 +1,10 @@
+# torch and nvflare are left unpinned on purpose: the worker image ships a CUDA
+# build of torch and the NVFlare version that matches the FL server.
+# qwen-tts pins transformers 4.57.3 and accelerate 1.12.0, so they are not
+# repeated here and this job must not share an environment with the others.
+torch>=2.7.1
+torchaudio==2.7.1        # qwen-tts needs it; unpinned, pip would replace the worker's torch
+nvflare
+qwen-tts==0.1.1
+peft==0.22.0
+soundfile==0.14.0

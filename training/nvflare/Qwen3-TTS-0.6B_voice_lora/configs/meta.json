@@ -1,0 +1,10 @@
+{
+  "name": "Qwen3-TTS-0.6B_voice_lora",
+  "resource_spec": {},
+  "min_clients": 1,
+  "deploy_map": {
+    "app": [
+      "@ALL"
+    ]
+  }
+}
