@@ -31,6 +31,10 @@ model:
     #   model_id: "black-forest-labs/FLUX.2-klein-base-4B", default_steps: 50,
     #   max_steps: 50, guidance_scale: 4.0   (about 25 times the compute per image)
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/black-forest-labs/FLUX.2-klein-4B"
+
 cluster:
   num_workers: 1
   mode: "data_parallel"

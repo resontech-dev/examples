@@ -11,6 +11,10 @@ engine: vllm_openai
 model:
   module: "serve_module"
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/QuantTrio/Qwen3-Coder-480B-A35B-Instruct-AWQ"
+
 vllm:
   tensor_parallel_size: 4
   pipeline_parallel_size: 1

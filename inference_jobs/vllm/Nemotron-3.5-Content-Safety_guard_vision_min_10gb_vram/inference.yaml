@@ -16,6 +16,10 @@ model:
 
 # Scheduling declaration: MUST equal engine_kwargs values of the same
 # name in serve_module.py (the SDK cross-checks at submit).
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/nvidia/Nemotron-3.5-Content-Safety"
+
 vllm:
   tensor_parallel_size: 1
   pipeline_parallel_size: 1

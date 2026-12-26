@@ -8,10 +8,11 @@ engine: vllm_openai
 
 model:
   module: "serve_module"
-  # One file from your storage; a leading "/" means the bucket root. Either the
-  # training job's result (name: the recipe, e.g. assistant:skill), a <name>.pt,
-  # or a .zip of several <name>.pt. Copy the key from Storage.
-  path: "/jobs/qwen3-8b_engineering-calc_qlora_late-third/model_out/GLOBAL_MODEL.pt"
+
+# Monomorphized model sources: shared read-only HF base + your own trained checkpoint.
+models:
+  - "models://hf/Qwen/Qwen3-8B-FP8"
+  - "user://jobs/<your-ft-run>/model_out/GLOBAL_MODEL.pt"
 
 vllm:
   tensor_parallel_size: 1

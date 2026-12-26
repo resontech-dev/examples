@@ -38,6 +38,10 @@ model:
     final_model: parakeet
     final_model_id: null         # another checkpoint of the same family, e.g. a Ukrainian Whisper fine-tune
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/nvidia/nemotron-3.5-asr-streaming-0.6b"
+
 cluster:
   # ONE replica: live sessions live in its memory (a second replica would
   # get appends for sessions it does not have).

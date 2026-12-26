@@ -20,6 +20,10 @@ model:
 # to upload on mismatch). The backend selects workers from these:
 # pipeline_parallel_size: 2 → this replica consumes TWO workers
 # (1 worker = 1 stage), each with min_vram_gb_per_worker free.
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/cyankiwi/Qwen3-Coder-30B-A3B-Instruct-AWQ-4bit"
+
 vllm:
   tensor_parallel_size: 1     # GPUs per stage, must sit on ONE worker
   pipeline_parallel_size: 2   # workers chained per replica

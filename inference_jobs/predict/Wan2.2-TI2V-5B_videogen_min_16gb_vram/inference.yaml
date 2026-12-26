@@ -30,6 +30,10 @@ model:
     max_queued: 4              # clips waiting behind the running one
     keep_results_s: 3600       # finished clips stay fetchable this long
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/Wan-AI/Wan2.2-TI2V-5B-Diffusers"
+
 cluster:
   # ONE replica: job ids live in its memory, a second replica would not
   # know the first one's ids.

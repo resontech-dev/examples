@@ -23,6 +23,10 @@ model:
 # Scheduling declaration — MUST equal engine_kwargs values of the same
 # name in serve_module.py (the SDK cross-checks at submit and refuses
 # to upload on mismatch).
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/openai/gpt-oss-120b"
+
 vllm:
   tensor_parallel_size: 1     # 2 or 4 for the multi-card shapes above
   pipeline_parallel_size: 1

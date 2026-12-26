@@ -30,6 +30,11 @@ model:
     max_refs: 3
     max_images: 2               # tens of seconds per image; 2 keeps a request under 300 s
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/Qwen/Qwen-Image-2512"
+  - "models://hf/Qwen/Qwen-Image-Edit-2511"
+
 cluster:
   num_workers: 1
   mode: "data_parallel"

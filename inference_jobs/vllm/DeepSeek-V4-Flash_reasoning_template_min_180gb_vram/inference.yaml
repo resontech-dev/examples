@@ -11,9 +11,14 @@ engine: vllm_openai
 model:
   module: "serve_module"
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/deepseek-ai/DeepSeek-V4-Flash-0731"
+
 vllm:
   tensor_parallel_size: 4
   pipeline_parallel_size: 1
+  enable_expert_parallel: true
 
 cluster:
   num_workers: 1

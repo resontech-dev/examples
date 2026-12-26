@@ -17,10 +17,14 @@ model:
     default_voice: "uk_UA-ukrainian_tts-medium"
     use_cuda: false                      # true needs onnxruntime-gpu in requirements + device: gpu
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/rhasspy/piper-voices"
+
 cluster:
   num_workers: 1
   mode: "data_parallel"
-  gpus_per_worker: 1          # the SDK requires ≥ 1 (hardware_requirements.py); device: cpu keeps the model off the GPU
+  gpus_per_worker: 0
   cpus_per_worker: 4
   max_ongoing_requests: 4     # ~2–5× realtime per core; add replicas for more streams
   device: "cpu"

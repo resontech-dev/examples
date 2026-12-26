@@ -14,6 +14,10 @@ model:
     # permission. Keep this off for anything public and clone a voice you may use.
     allow_preset_voices: false
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/patriotyk/HolosTTS@5d40fbaa99e55ebd3359a161bc86728ffdbd5c5f"
+
 cluster:
   num_workers: 1
   mode: "data_parallel"

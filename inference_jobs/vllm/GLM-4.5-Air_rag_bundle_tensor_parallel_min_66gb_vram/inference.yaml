@@ -15,6 +15,12 @@ engine: vllm_openai
 model:
   module: "serve_module"
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/cpatonn/GLM-4.5-Air-AWQ"
+  - "models://hf/Qwen/Qwen3-Embedding-0.6B"
+  - "models://hf/Qwen/Qwen3-Reranker-0.6B"
+
 vllm:
   tensor_parallel_size: 4
   pipeline_parallel_size: 1

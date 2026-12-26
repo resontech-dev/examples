@@ -25,6 +25,8 @@ model:
     # min_speakers: 2
     # max_speakers: 6
 
+# Gated model (HF_HUB_OFFLINE=1): pack weights with pack_weights.py, upload to your S3 bucket, and reference via model.path (user://...).
+
 cluster:
   num_workers: 1
   mode: "data_parallel"
