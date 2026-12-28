@@ -20,6 +20,10 @@ model:
     default_steps: 4          # schnell is 4-step distilled; >8 wastes compute
     max_side: 1536            # reject absurd canvas sizes
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/black-forest-labs/FLUX.1-schnell"
+
 cluster:
   num_workers: 1
   mode: "data_parallel"

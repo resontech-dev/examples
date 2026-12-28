@@ -16,6 +16,10 @@ model:
     default_steps: 50         # full diffusion — not a distilled model
     max_side: 1664
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/Qwen/Qwen-Image"
+
 cluster:
   num_workers: 1
   mode: "data_parallel"

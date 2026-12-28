@@ -15,6 +15,10 @@ model:
   module: "serve_module"
 
 # TP=2 → one worker exposing 2 GPUs; per-GPU check: ≥ min_vram ÷ 2 = 20 GB.
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/INSAIT-Institute/MamayLM-Gemma-3-27B-IT-v2.0-FP8-dynamic"
+
 vllm:
   tensor_parallel_size: 2
   pipeline_parallel_size: 1

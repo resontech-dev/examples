@@ -23,6 +23,10 @@ model:
     dtype: "auto"
     # extra_voices: ["anna"]  # names used in the training shards
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/canopylabs/orpheus-3b-0.1-ft"
+
 cluster:
   num_workers: 1
   mode: "data_parallel"

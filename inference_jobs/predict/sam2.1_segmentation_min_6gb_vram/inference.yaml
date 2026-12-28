@@ -19,6 +19,10 @@ model:
     max_masks: 3            # top-K masks returned per prompt
     dtype: "auto"           # fp16 on GPU, fp32 on CPU
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/facebook/sam2.1-hiera-large"
+
 cluster:
   num_workers: 1
   mode: "data_parallel"

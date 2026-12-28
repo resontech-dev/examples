@@ -22,6 +22,8 @@ model:
     max_refs: 2                 # reference images per request
     max_images: 2
 
+# Gated model (HF_HUB_OFFLINE=1): download locally with your HF_TOKEN, upload to your S3 bucket, and set model.path: "user://models/flux-3-image-klein/".
+
 cluster:
   num_workers: 1
   mode: "data_parallel"

@@ -17,6 +17,10 @@ model:
     # default_voice: "Savannah"  # unset: the trained voice, or a random one without an adapter
     guidance_scale: 1.5          # holds the voice more firmly; 1 = off, half the compute
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/Zyphra/ZONOS3-Mini@8843977b1f3340c2bd8d7082692809ad5189e33c"
+
 cluster:
   num_workers: 1
   mode: "data_parallel"

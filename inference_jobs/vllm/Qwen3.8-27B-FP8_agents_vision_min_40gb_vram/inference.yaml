@@ -13,6 +13,10 @@ engine: vllm_openai
 model:
   module: "serve_module"
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/Qwen/Qwen3.8-27B-FP8"
+
 vllm:
   tensor_parallel_size: 1     # 2 for 2x24 GB (and gpus_per_worker: 2, engine_kwargs too)
   pipeline_parallel_size: 1

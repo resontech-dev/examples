@@ -12,6 +12,10 @@ model:
 
 # TP=4 → the scheduler must find a worker exposing 4 GPUs. Multi-GPU
 # check is per-GPU: each of the 4 GPUs needs ≥ min_vram ÷ 4 = 21 GB free.
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/cpatonn/GLM-4.5-Air-AWQ"
+
 vllm:
   tensor_parallel_size: 4
   pipeline_parallel_size: 1

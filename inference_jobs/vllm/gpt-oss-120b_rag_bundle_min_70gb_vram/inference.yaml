@@ -20,6 +20,12 @@ model:
   module: "serve_module"
 
 # All three engines are TP=1/PP=1 — one worker hosts everything.
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/openai/gpt-oss-120b"
+  - "models://hf/Qwen/Qwen3-Embedding-0.6B"
+  - "models://hf/Qwen/Qwen3-Reranker-0.6B"
+
 vllm:
   tensor_parallel_size: 1
   pipeline_parallel_size: 1

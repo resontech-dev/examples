@@ -28,6 +28,10 @@ model:
     chat_template: true
     system_prompt: "You are a concise, helpful assistant."
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/Qwen/Qwen2.5-0.5B-Instruct"
+
 cluster:
   num_workers: 1
   mode: "data_parallel"

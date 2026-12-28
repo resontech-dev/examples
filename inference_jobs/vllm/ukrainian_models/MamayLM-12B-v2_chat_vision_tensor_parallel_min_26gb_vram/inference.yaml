@@ -16,6 +16,10 @@ model:
 
 # TP=2 → the scheduler must find a worker exposing 2 GPUs (one container
 # started with both cards visible); per-GPU check: ≥ min_vram ÷ 2 = 13 GB.
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/INSAIT-Institute/MamayLM-Gemma-3-12B-IT-v2.0"
+
 vllm:
   tensor_parallel_size: 2
   pipeline_parallel_size: 1

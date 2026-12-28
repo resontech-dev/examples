@@ -20,6 +20,11 @@ model:
   module: "serve_module"
 
 # Both engines are TP=1/PP=1: one worker hosts everything.
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/Qwen/Qwen3-Embedding-4B"
+  - "models://hf/Qwen/Qwen3-Reranker-4B"
+
 vllm:
   tensor_parallel_size: 1
   pipeline_parallel_size: 1

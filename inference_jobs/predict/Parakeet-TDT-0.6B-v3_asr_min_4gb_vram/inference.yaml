@@ -17,6 +17,10 @@ model:
     local_attention_after_s: 600
     timestamps: true
 
+# Pre-staged via shared models bucket (HF_HUB_OFFLINE=1):
+models:
+  - "models://hf/nvidia/parakeet-tdt-0.6b-v3"
+
 cluster:
   num_workers: 1
   mode: "data_parallel"

@@ -36,6 +36,8 @@ model:
     keep_results_s: 3600
     hf_token: null             # submit.py fills it from HF_TOKEN in .env; do not commit a real one
 
+# Gated model (HF_HUB_OFFLINE=1): download weights + Gemma 3 12B locally with your HF_TOKEN, upload to your S3 bucket, and reference via user://models/ltx-2.3/.
+
 cluster:
   num_workers: 1                   # ONE replica: job ids live in its memory
   mode: "data_parallel"
