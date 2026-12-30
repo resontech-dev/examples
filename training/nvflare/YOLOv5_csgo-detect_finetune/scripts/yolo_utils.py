@@ -10,18 +10,43 @@ Public API:
 expects (server-side model factory and per-round trainer), already wired
 together. Drop them at module scope of model_def.py and you're done.
 """
+import contextlib
 import os
+import threading
 
 import torch
 import yaml as _yaml
 
-# yolov5 7.0.x compat shims for PyTorch 2.7+
-_orig_load = torch.load
-torch.load = lambda *a, **kw: _orig_load(*a, **{"weights_only": False, **kw})
+# yolov5 7.0.14 (latest PyPI release) forces deterministic algorithms, which breaks CuBLAS.
 torch.use_deterministic_algorithms = lambda *a, **kw: None
 
 import yolov5
 from yolov5 import train as yolov5_train
+
+_ORIG_TORCH_LOAD = torch.load
+_TORCH_LOAD_LOCK = threading.Lock()
+
+
+@contextlib.contextmanager
+def _yolov5_legacy_load():
+    """Temporarily default torch.load(weights_only=False) around yolov5 7.0.14 calls only.
+
+    yolov5 7.0.14 (latest on PyPI) pickles full DetectionModel graphs and calls
+    torch.load without weights_only=... internally; PyTorch 2.6+ defaults to
+    weights_only=True, and a safe_globals allowlist cannot be verified without
+    inspecting the checkpoint pickle layout (plus NumPy 2.x globals). Scoping
+    and restoring avoids a process-wide monkey-patch.
+    """
+    with _TORCH_LOAD_LOCK:
+        def _load(*args, **kwargs):
+            kwargs.setdefault("weights_only", False)
+            return _ORIG_TORCH_LOAD(*args, **kwargs)
+
+        torch.load = _load
+        try:
+            yield
+        finally:
+            torch.load = _ORIG_TORCH_LOAD
 
 
 def load_model(pretrained_id: str):
@@ -31,7 +56,8 @@ def load_model(pretrained_id: str):
     yolov5_train.run() needs the bare DetectionModel (it accesses `.yaml`
     on it to rebuild the architecture). This walks the chain.
     """
-    m = yolov5.load(pretrained_id)
+    with _yolov5_legacy_load():
+        m = yolov5.load(pretrained_id)
     while not hasattr(m, "yaml") and hasattr(m, "model"):
         m = m.model
     return m
@@ -62,19 +88,21 @@ def train(model, data_root: str, out_dir: str, epochs: int, batch_size: int, img
     init_ckpt = os.path.join(out_dir, "init.pt")
     torch.save({"model": model, "epoch": -1}, init_ckpt)
 
-    yolov5_train.run(
-        data=data_yaml,
-        weights=init_ckpt,
-        imgsz=imgsz,
-        batch_size=batch_size,
-        epochs=epochs,
-        project=out_dir,
-        name="run",
-        exist_ok=True,
-    )
+    with _yolov5_legacy_load():
+        yolov5_train.run(
+            data=data_yaml,
+            weights=init_ckpt,
+            imgsz=imgsz,
+            batch_size=batch_size,
+            epochs=epochs,
+            project=out_dir,
+            name="run",
+            exist_ok=True,
+        )
 
     best = os.path.join(out_dir, "run", "weights", "best.pt")
-    ckpt = torch.load(best, map_location="cpu")
+    # best.pt is produced by yolov5_train.run above and stores pickled DetectionModel objects.
+    ckpt = _ORIG_TORCH_LOAD(best, map_location="cpu", weights_only=False)
     inner = ckpt.get("ema") or ckpt["model"]
     sd = inner.state_dict() if hasattr(inner, "state_dict") else inner
     return {k: v.float().cpu() for k, v in sd.items()}

@@ -20,10 +20,6 @@ import os
 import torch
 import torch.nn.functional as F
 
-# Compat shim
-_orig_load = torch.load
-torch.load = lambda *a, **kw: _orig_load(*a, **{"weights_only": False, **kw})
-
 from accelerate import Accelerator
 from datasets import Dataset
 from diffusers import (

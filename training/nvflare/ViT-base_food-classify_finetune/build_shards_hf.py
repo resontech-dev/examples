@@ -11,6 +11,7 @@ Usage:
     python build_shards_hf.py
 """
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -23,7 +24,6 @@ TRAIN_SPLIT = "train"
 VAL_SPLIT = "validation"
 NUM_SHARDS = 4
 OUT_DIR = Path(__file__).resolve().parent / "shards"
-WORK = Path("/tmp/classify_shards_build")
 MAX_EXAMPLES = None                # None = full
 # ────────────────────────────────────────────────────────────────────────────
 
@@ -52,7 +52,7 @@ def _save_split(split_ds, dst: Path, label_names, label_field: str, file_filter=
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    WORK.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="classify_shards_build_"))
 
     print(f"Loading HF dataset: {HF_DATASET}")
     ds = load_dataset(HF_DATASET)
@@ -70,7 +70,7 @@ def main():
     partitions = [set(indices[i::NUM_SHARDS]) for i in range(NUM_SHARDS)]
 
     for i, part in enumerate(partitions):
-        shard_root = WORK / f"shard_{i}"
+        shard_root = work / f"shard_{i}"
         n_train = _save_split(train_ds, shard_root / "images" / "train", label_names, label_field, file_filter=part)
         n_val = _save_split(val_ds, shard_root / "images" / "val", label_names, label_field) if val_ds else 0
 

@@ -20,10 +20,6 @@ import os
 
 import torch
 
-# Compat shim for old checkpoints
-_orig_load = torch.load
-torch.load = lambda *a, **kw: _orig_load(*a, **{"weights_only": False, **kw})
-
 from datasets import Dataset
 from peft import get_peft_model_state_dict, set_peft_model_state_dict
 from transformers import (

@@ -89,7 +89,7 @@ class OrpheusTTS:
         """
         from peft import LoraConfig, get_peft_model, set_peft_model_state_dict
 
-        state = torch.load(local_path, map_location="cpu", weights_only=False)
+        state = torch.load(local_path, map_location="cpu", weights_only=True)
         state = state.get("model", state)
         state = {k: torch.as_tensor(v) for k, v in state.items()}
         lora_a = {k: v for k, v in state.items() if "lora_A" in k}

@@ -16,10 +16,6 @@ import os
 import torch
 import yaml as _yaml
 
-# Compat shim for older checkpoints under PyTorch 2.6+
-_orig_load = torch.load
-torch.load = lambda *a, **kw: _orig_load(*a, **{"weights_only": False, **kw})
-
 from huggingface_hub import hf_hub_download
 from ultralytics import YOLO
 

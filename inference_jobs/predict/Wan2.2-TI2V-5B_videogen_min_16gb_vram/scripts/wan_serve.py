@@ -337,7 +337,7 @@ def merge_lora(transformer, local_path: str, lora_alpha: int | None = None) -> N
     """Load LoRA weights saved by the federated job and fuse them into `transformer`."""
     from peft import LoraConfig, set_peft_model_state_dict
 
-    state = torch.load(local_path, map_location="cpu", weights_only=False)
+    state = torch.load(local_path, map_location="cpu", weights_only=True)
     state = state.get("model", state)
     state = {k: torch.as_tensor(v) for k, v in state.items()}
     lora_a = {k: v for k, v in state.items() if "lora_A" in k}

@@ -16,6 +16,7 @@ Usage:
     python build_shards_hf.py
 """
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -28,7 +29,6 @@ TRAIN_SPLIT = "train"
 VAL_SPLIT = "val"
 NUM_SHARDS = 4
 OUT_DIR = Path(__file__).resolve().parent / "shards"
-WORK = Path("/tmp/coco_shards_build")
 MAX_EXAMPLES = None                     # None = full COCO; set to 4000 for smoke test
 # ────────────────────────────────────────────────────────────────────────────
 
@@ -74,7 +74,7 @@ def _materialize(split_ds, dst_images: Path, dst_labels: Path, file_filter=None)
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    WORK.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="coco_shards_build_"))
 
     print(f"Loading: {HF_DATASET}")
     ds = load_dataset(HF_DATASET)
@@ -88,7 +88,7 @@ def main():
     partitions = [set(indices[i::NUM_SHARDS]) for i in range(NUM_SHARDS)]
 
     for i, part in enumerate(partitions):
-        shard_root = WORK / f"shard_{i}"
+        shard_root = work / f"shard_{i}"
         n_train, class_names = _materialize(
             train_ds, shard_root / "images" / "train", shard_root / "labels" / "train",
             file_filter=part,
