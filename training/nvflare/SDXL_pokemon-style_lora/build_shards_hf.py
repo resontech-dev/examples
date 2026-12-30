@@ -13,6 +13,7 @@ Usage:
 """
 import json
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -23,14 +24,13 @@ HF_DATASET = "lambdalabs/pokemon-blip-captions"
 TRAIN_SPLIT = "train"
 NUM_SHARDS = 4
 OUT_DIR = Path(__file__).resolve().parent / "shards"
-WORK = Path("/tmp/diffusion_shards_build")
 MAX_EXAMPLES = None
 # ────────────────────────────────────────────────────────────────────────────
 
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    WORK.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="diffusion_shards_build_"))
 
     print(f"Loading: {HF_DATASET}")
     ds = load_dataset(HF_DATASET, split=TRAIN_SPLIT)
@@ -46,7 +46,7 @@ def main():
     partitions = [indices[i::NUM_SHARDS] for i in range(NUM_SHARDS)]
 
     for i, part in enumerate(partitions):
-        shard_root = WORK / f"shard_{i}"
+        shard_root = work / f"shard_{i}"
         img_dir = shard_root / "images"
         img_dir.mkdir(parents=True, exist_ok=True)
         jsonl_path = shard_root / "data.jsonl"

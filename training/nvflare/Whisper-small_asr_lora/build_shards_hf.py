@@ -12,6 +12,7 @@ Usage:
 import io
 import json
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -24,7 +25,6 @@ DATASET_CONFIG = "clean"               # subset: clean / other
 TRAIN_SPLIT = "train.100"               # 100h subset, 28,539 clips
 NUM_SHARDS = 4
 OUT_DIR = Path(__file__).resolve().parent / "shards"
-WORK = Path("/tmp/speech_shards_build")
 TEXT_FIELD = "text"                    # column name with the transcript
 MAX_EXAMPLES = None                    # None = full 100h; e.g. 4000 for fast smoke test
 # ────────────────────────────────────────────────────────────────────────────
@@ -32,7 +32,7 @@ MAX_EXAMPLES = None                    # None = full 100h; e.g. 4000 for fast sm
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    WORK.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="speech_shards_build_"))
 
     print(f"Loading: {HF_DATASET} ({DATASET_CONFIG}, {TRAIN_SPLIT})")
     ds = load_dataset(HF_DATASET, DATASET_CONFIG, split=TRAIN_SPLIT)
@@ -46,7 +46,7 @@ def main():
     partitions = [indices[i::NUM_SHARDS] for i in range(NUM_SHARDS)]
 
     for i, part in enumerate(partitions):
-        shard_root = WORK / f"shard_{i}"
+        shard_root = work / f"shard_{i}"
         audio_dir = shard_root / "audio"
         audio_dir.mkdir(parents=True, exist_ok=True)
         jsonl_path = shard_root / "data.jsonl"

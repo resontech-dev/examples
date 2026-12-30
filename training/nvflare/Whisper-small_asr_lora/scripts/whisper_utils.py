@@ -15,10 +15,6 @@ import os
 
 import torch
 
-# Compat shim
-_orig_load = torch.load
-torch.load = lambda *a, **kw: _orig_load(*a, **{"weights_only": False, **kw})
-
 from datasets import Dataset
 from peft import (
     LoraConfig,

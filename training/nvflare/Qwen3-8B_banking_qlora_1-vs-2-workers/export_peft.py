@@ -30,7 +30,7 @@ def main():
         text = (Path(__file__).resolve().parent / "scripts" / "model_def.py").read_text()
         args.base = re.search(r'^BASE_MODEL = "([^"]+)"', text, re.M).group(1)
 
-    state = torch.load(args.global_model, map_location="cpu", weights_only=False)
+    state = torch.load(args.global_model, map_location="cpu", weights_only=True)
     state = state.get("model", state)
     state = {k: torch.as_tensor(v).contiguous() for k, v in state.items()}
     a = {k: v for k, v in state.items() if "lora_A" in k}

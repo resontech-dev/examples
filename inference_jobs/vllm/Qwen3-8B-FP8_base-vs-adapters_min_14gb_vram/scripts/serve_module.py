@@ -30,7 +30,9 @@ import asyncio
 import json
 import os
 import re
+import stat
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -46,7 +48,20 @@ TRAINED_ON = "Qwen/Qwen3-8B"          # BASE_MODEL of the training job
 ALPHA_PER_RANK = 2                    # LORA_ALPHA = 2 x LORA_RANK in the job's model_def.py
 MAX_LORA_RANK = 32                    # raise it for an adapter of higher rank
 MODEL_DIR = Path(os.environ.get("ADAPTER_DIR", "/app/model"))
-WORK_DIR = Path("/tmp/reson_adapters")
+
+
+def _get_work_dir() -> Path:
+    """Return a user-scoped 0o700 cache dir under the system temp dir."""
+    work_dir = Path(tempfile.gettempdir()) / f"reson_adapters-{os.getuid()}"
+    try:
+        work_dir.mkdir(mode=0o700)
+    except FileExistsError:
+        pass
+    st = os.lstat(work_dir)
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid():
+        raise RuntimeError(f"refusing unsafe adapter work dir: {work_dir}")
+    os.chmod(work_dir, 0o700)
+    return work_dir
 
 
 def recipe_name(layers):
@@ -63,7 +78,7 @@ def read_lora(source):
     """LoRA tensors from a training checkpoint, as a dict name -> tensor."""
     import torch
 
-    state = torch.load(source, map_location="cpu", weights_only=False)   # your own training output
+    state = torch.load(source, map_location="cpu", weights_only=True)
     state = state.get("model", state)
     tensors = {k: torch.as_tensor(v).contiguous() for k, v in state.items() if ".lora_" in k}
     if not tensors:
@@ -97,12 +112,13 @@ def unpack_all():
     if not files:
         seen = sorted(p.name for p in MODEL_DIR.glob("*")) if MODEL_DIR.exists() else "missing"
         raise FileNotFoundError(f"no .pt or .zip in {MODEL_DIR} (found: {seen}); check model.path in inference.yaml")
+    work_dir = _get_work_dir()
     sources = []                                       # (name or None, file to read)
     for f in files:
         if f.suffix == ".pt":
             sources.append((None if f.stem == "GLOBAL_MODEL" else f.stem, f))
             continue
-        target = WORK_DIR / "_zip" / f.stem
+        target = work_dir / "_zip" / f.stem
         with zipfile.ZipFile(f) as z:
             for member in z.namelist():
                 if member.endswith(".pt") and not member.startswith("__MACOSX"):
@@ -111,14 +127,14 @@ def unpack_all():
                     sources.append((None if p.stem == "GLOBAL_MODEL" else p.stem, p))
     ready = {}
     for name, src in sources:
-        tmp = WORK_DIR / "_tmp"
+        tmp = work_dir / "_tmp"
         rank, targets, layers = write_peft(read_lora(src), tmp)
         name = re.sub(r"[^A-Za-z0-9_-]+", "-", name or recipe_name(layers))
         print(f"[adapters] {name} from {src.name}: rank {rank}, alpha {ALPHA_PER_RANK * rank}, "
               f"{targets}, blocks {layers[0]}-{layers[-1]} ({len(layers)})", flush=True)
         if name in ready:
             raise ValueError(f"two adapters are called {name!r}: rename one of the .pt files")
-        final = WORK_DIR / name
+        final = work_dir / name
         if final.exists():
             for old in final.iterdir():
                 old.unlink()

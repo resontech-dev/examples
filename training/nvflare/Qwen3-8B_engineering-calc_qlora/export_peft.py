@@ -29,7 +29,7 @@ def main():
     ap.add_argument("--alpha", type=int, default=None, help="LORA_ALPHA from model_def.py (default: 2 x rank)")
     args = ap.parse_args()
 
-    state = torch.load(args.global_model, map_location="cpu", weights_only=False)
+    state = torch.load(args.global_model, map_location="cpu", weights_only=True)
     state = state.get("model", state)
     state = {k: torch.as_tensor(v).contiguous() for k, v in state.items()}
     lora_a = {k: v for k, v in state.items() if "lora_A" in k}
